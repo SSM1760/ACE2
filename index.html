@@ -1,0 +1,1611 @@
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>성호 견적서 최종</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #fff;
+    --line: #e5e7eb;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --brand: #2563eb;
+    --accent: #ef4444;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Apple SD Gothic Neo, Noto Sans KR, sans-serif;
+  }
+
+  .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 1200px;
+    margin: 16px auto;
+    padding: 0 12px;
+  }
+
+/* === 레이아웃 미세 조정: 가운데 패널↑, 우측 패널↓ === */
+  .wrap {
+    /* 기존 1fr 1fr → 1.65fr 0.85fr (약 66 : 34) */
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr);
+  }
+
+/* 태블릿~중간폭에서 살짝 완화 (선택) */
+  @media (max-width: 1280px) {
+    .wrap {
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.8fr);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+  }
+
+  label {
+    font-size: 14px;
+  }
+
+  select,
+input[type="text"],
+input[type="number"]:not(.qty),  /* ← .qty는 제외 */
+textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+}
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .btn {
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .btn.primary {
+    background: var(--brand);
+    color: #fff;
+    border-color: var(--brand);
+  }
+
+  .btn.link {
+    border: none;
+    background: transparent;
+    color: var(--brand);
+    padding: 0 6px;
+  }
+
+.list {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  height: calc(100vh - var(--left-chrome, 220px)); /* ← var가 없어도 220px로 동작 */
+  min-height: 480px;
+  overflow: auto;
+  padding: 8px;
+}
+
+  .li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 6px;
+    border-radius: 8px;
+  }
+
+  .li:hover {
+    background: #f7f8fb;
+  }
+
+  .price {
+    margin-left: auto;
+    font-weight: 700;
+  }
+
+  .qty{
+  width: 36px;
+  min-width: 36px;
+  text-align: center;
+  padding: 2px 0;
+}
+
+  .sum-box {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 8px;
+  }
+
+  .sum-row {
+    display: flex;
+    justify-content: flex-start;
+    gap: 16px;
+    font-size: 15px;
+  }
+
+  .sum-row b {
+    min-width: 64px;
+    display: inline-block;
+  }
+
+  .sum-red {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .summary {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 100px;
+    background: #fff;
+    white-space: pre-wrap;
+  }
+
+  .bar {
+    height: 1px;
+    background: var(--line);
+    margin: 12px 0;
+  }
+
+  .hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 12px;
+    background: #f9fafb;
+  }
+
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+/* 작은 버튼 */
+.btn.sm { padding: 4px 8px; font-size: 12px; }
+
+/* 리스트에서 이름이 세로로 줄바꿈되지 않게 */
+.list .li span.name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 글씨 클릭으로 체크 토글 UX */
+.list .li span.name { cursor: pointer; }
+
+/* 인라인 편집 박스 */
+.edit-row {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  background: #f9fafb;
+  margin: 6px 0 8px 26px; /* 체크박스 만큼 들여쓰기 */
+}
+.edit-row .row { grid-template-columns: 1fr 160px; }
+.edit-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+
+/* 드래그 핸들 */
+.dragBtn { cursor: grab; }
+.li.dragging { opacity: 0.5; }
+.li.drop-top { box-shadow: inset 0 3px 0 0 var(--brand); }
+.li.drop-bottom { box-shadow: inset 0 -3px 0 0 var(--brand); }
+
+/* 섹션 헤더(대분류) */
+.li.header {
+  background: transparent;
+  justify-content: flex-start; /* 왼쪽 정렬 보장 */
+  text-align: left;            /* 여러 줄일 때도 왼쪽 */
+}
+.li.header .header-dot { font-weight: 900; margin-right: 6px; }
+.li.header .header-title { font-weight: 800; text-align: left; }
+.flex1 { flex: 1; } /* 오른쪽 편집 버튼을 밀어내는 용도 그대로 유지 */
+
+/* ▼ 저장 슬롯 */
+.save-slots{display:grid;gap:10px;margin-top:6px}
+.slot-row{
+  display:grid;grid-template-columns:1fr auto auto;
+  gap:8px;align-items:center;padding:8px;
+  border:1px solid var(--line);border-radius:10px;background:#fff
+}
+.slot-row input{height:36px}
+.slot-note{font-size:12px;color:var(--muted);margin-bottom:8px}
+
+/* 금액/합계/총계 숨김 토글 */
+body.totals-off .price { display: none; }
+body.totals-off .sum-box { display: none; }
+
+/* ▼ 로딩 오버레이 */
+.loading-overlay{
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(255,255,255,0.55);
+  display: none; align-items: center; justify-content: center;
+  backdrop-filter: blur(1px);
+}
+.loading-overlay.show{ display: flex; }
+.spinner{
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--brand);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 구분선(divider) 아이템 */
+.li.divider { padding: 8px 6px; }
+.li.divider .divider-line { height: 1px; background: var(--line); flex: 1; }
+.li.divider .divider-label { font-size: 12px; color: var(--muted); margin: 0 8px; white-space: nowrap; }
+
+/* 좌측 카테고리 내비 + 2열 레이아웃 */
+.left-grid { display: grid; grid-template-columns: 168px 1fr; gap: 12px; }
+@media (max-width: 1024px) { .left-grid { grid-template-columns: 1fr; } }
+
+.cat-nav {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px;
+  max-height: calc(100vh - var(--left-chrome, 220px));
+  overflow: auto;
+}
+
+.cat-btn {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.cat-btn:hover { background: #f7f8fb; }
+
+.cat-btn.active {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #1e40af;
+  font-weight: 700;
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- 좌측: 항목 목록 -->
+  <section class="panel">
+    <div class="hdr">
+      <h2>항목 목록</h2>
+      <span class="pill" id="catBadge">철거</span>
+    </div>
+<div class="row" style="margin-bottom:8px">
+  <span class="muted">카테고리를 왼쪽에서 선택하세요</span>
+  <button class="btn link" id="toggleAdd">+ 항목 추가</button>
+</div>
+
+<div class="left-grid">
+  <!-- 좌측 카테고리 내비 -->
+  <nav id="catNav" class="cat-nav" aria-label="카테고리"></nav>
+
+  <!-- 우측: 기존 추가/목록 영역 -->
+  <div>
+    <details id="addBox" style="margin-bottom:8px;">
+      <summary>
+        항목 추가
+        <button class="btn sm link" id="toggleActionsBtn" type="button" style="margin-left:6px">수정 모드</button>
+        <button class="btn sm link" id="toggleTotalsBtn" type="button" style="margin-left:6px">표시</button>
+        <button class="btn sm link" id="addHeaderBtn" type="button" style="margin-left:6px; display:none">대분류 추가</button>
+        <button class="btn sm link" id="addDividerBtn" type="button" style="margin-left:6px; display:none">구분선 추가</button>
+      </summary>
+<div style="margin-top:8px;display:grid;grid-template-columns:1fr 140px;gap:8px">
+  <input id="addName" type="text" placeholder="항목 이름 (예: 거실 등박스)"/>
+  <input id="addPrice" type="number" inputmode="numeric" placeholder="금액(0 허용)"/>
+</div>
+<div style="display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap">
+  <label><input id="addPerUnit" type="checkbox"/> 개당(수량 적용)</label>
+  <label><input id="addNewline" type="checkbox"/> 한줄 띄우기</label>
+
+  <!-- 단위 드롭다운 추가 -->
+  <label style="display:flex;gap:6px;align-items:center">
+    <span class="muted">단위</span>
+    <select id="addQtyUnitSel" style="min-width:88px">
+      <option value="">(선택)</option>
+      <option value="EA">EA</option>
+      <option value="곳">곳</option>
+      <option value="틀">틀</option>
+      <option value="칸">칸</option>
+      <option value="평">평</option>
+    </select>
+  </label>
+</div>
+
+<!-- 옵션 그룹 입력칸 -->
+<div style="margin-top:8px;display:grid;grid-template-columns:1fr;gap:8px">
+  <input id="addOptGroup" type="text" placeholder="옵션 그룹 (같은 그룹 내 1개만 선택)">
+</div>
+
+<div style="margin-top:8px">
+  <textarea id="addSummary" placeholder="[NAME] x[QTY] = [SUM]원 (미입력 시 [NAME] [PRICE]원)"></textarea>
+</div>
+
+<div style="text-align:right;margin-top:8px">
+  <button class="btn primary" id="addBtn">추가</button>
+</div>
+<div class="bar"></div>
+    </details>
+
+    <div class="list" id="itemList"><!-- 체크박스 목록 --></div>
+  </div>
+</div>
+  </section>
+
+  <!-- 우측: 선택/요약 -->
+  <aside class="panel">
+    <h2>선택된 항목</h2>
+    <div class="sum-box">
+      <div class="sum-row"><b>합계:</b> <span id="catSum">₩0</span></div>
+      <div class="sum-row sum-red"><b>총액:</b> <span id="grandSum">₩0</span></div>
+    </div>
+
+    <div class="bar"></div>
+    <h3 style="margin:0 0 8px">정리된 목록</h3>
+    <div class="summary" id="summaryBox">- 선택된 항목이 여기에 표시됩니다 -</div>
+    <div style="text-align:right;margin-top:8px;display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" id="copyBtn">복사</button>
+      <button class="btn" id="clearCurrentBtn">전체삭제</button>
+  <button class="btn" id="clearAllBtn" title="모든 카테고리 선택 초기화">초기화</button>
+    </div>
+
+    <!-- ▼ 여기부터 저장 슬롯 -->
+    <div class="bar"></div>
+    <h3 style="margin:0 0 6px">저장 슬롯 (5개)</h3>
+    <div class="slot-note">
+      슬롯 이름을 적고 <b>저장</b>을 누르면 현재 선택(모든 카테고리)을 저장합니다.
+      <b>확인</b>은 불러오기입니다.
+    </div>
+    <div id="saveSlots" class="save-slots"><!-- JS 렌더 --></div>
+    <!-- ▲ 저장 슬롯 끝 -->
+
+  </aside>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
+  <div class="spinner" role="status" aria-label="로딩 중"></div>
+</div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbx9x7wksf5yhiVOZXPs2QJh9dEZqS6XMGBMNbh8QAA6ylceA34poZFTaNL98EkYE6KXNg/exec';
+
+// ===== 데이터 저장하기 =====
+function saveItem(item) {
+  fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({
+      action: 'upsert',
+      item
+    })
+  })
+  .then(r => r.json())
+  .then(result => {
+    console.log('저장 결과:', result);
+    // 저장 후 UI 갱신
+  })
+  .catch(err => console.error('저장 오류:', err));
+}
+
+// === 전역 로딩 오버레이 ===
+let _loadingN = 0;
+let _loadingTimer = null;
+
+function setLoading(on){
+  const el = document.getElementById('loadingOverlay');
+  if (!el) return;
+
+  if (on){
+    _loadingN++;
+    if (_loadingN === 1){
+      // 너무 짧은 요청에서 깜빡임 방지용 딜레이
+      _loadingTimer = setTimeout(()=>{ el.classList.add('show'); }, 120);
+    }
+  } else {
+    _loadingN = Math.max(0, _loadingN - 1);
+    if (_loadingN === 0){
+      if (_loadingTimer){ clearTimeout(_loadingTimer); _loadingTimer = null; }
+      el.classList.remove('show');
+    }
+  }
+}
+// ===== 공통 API 호출 =====
+async function apiGet(params, opts = {}) {
+  const silent = !!opts.silent;
+  if (!silent) setLoading(true);
+  try {
+    const url = GAS_URL + '?' + new URLSearchParams(params).toString();
+    const r = await fetch(url, { method: 'GET' });
+    const j = await r.json();
+
+    const act = String(params?.action || '').toLowerCase();
+    // items 목록일 때만 normalizeRow 적용
+    if (act === 'list' && Array.isArray(j?.data)) {
+      j.data = j.data.map(normalizeRow);
+    }
+    return j;
+  } finally {
+    if (!silent) setLoading(false);
+  }
+}
+
+async function apiPost(payload) {
+  setLoading(true);
+  try {
+    const r = await fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' }, // preflight 회피
+      body: JSON.stringify(payload)
+    });
+    return r.json();
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* ==== 기본 설정 ==== */
+const CATEGORIES = ["철거","확장","창호","타일(덧시공)","욕실","목공","필름","전기&조명","탄성코드","가구","도배","바닥재","기타"];
+const UNIT_OPTIONS = ["EA","곳","틀","칸","평"];
+const LS_ITEMS = "simple.items.v1";   // (레거시) 더 이상 items 저장엔 쓰지 않음
+const LS_LINES = "simple.lines.v1";   // 선택 라인은 새로고침 시 초기화(로컬 저장 안 함)
+let itemsByCat = {};                  // ← 서버에서 cat별 로드해 채움
+let lines = [];                       // ← 항상 빈 상태로 시작;
+let currentCat = CATEGORIES[0];
+let dragSrcId = null;
+let allCacheAt = 0;             // 전체 캐시 시각(ms)
+const ALL_CACHE_TTL = 60_000;   // 캐시 갱신 주기(60초)
+
+const SLOT_COUNT = 5;
+
+// 수정 모드 상태 저장 (로컬 스토리지)
+const LS_SHOWACTIONS = "simple.showActions.v1";
+// 금액/합계/총계 표시 상태 (로컬 스토리지)
+const LS_SHOWTOTALS = "simple.showTotals.v1";
+let showTotals = load(LS_SHOWTOTALS);
+if (typeof showTotals !== "boolean") showTotals = false; // 기본: 숨김
+let showActions = load(LS_SHOWACTIONS);
+if (typeof showActions !== "boolean") showActions = false;
+
+function load(k){ 
+  try { 
+    return JSON.parse(localStorage.getItem(k)); 
+  } catch(e){ 
+    return null; 
+  } 
+}
+
+function save(k,v){ 
+  localStorage.setItem(k, JSON.stringify(v)); 
+}
+
+function ensureCat(c){ 
+  if(!itemsByCat[c]) itemsByCat[c] = []; 
+}
+
+function id(){ 
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,7); 
+}
+
+function money(n){ 
+  return "₩" + Number(n||0).toLocaleString('ko-KR'); 
+}
+
+function tokenRender(tpl, ctx){
+  return (tpl||"")
+    .replace(/\[NAME\]/g, ctx.name)
+    .replace(/\[QTY\]/g, String(ctx.qty))
+    .replace(/\[QX\]/g, String(ctx.qx || ""))
+    .replace(/\[UNIT\]/g, String(ctx.unit || ""))
+    .replace(/\[PRICE\]/g, Number(ctx.price).toLocaleString('ko-KR'))
+    .replace(/\[SUM\]/g, Number(ctx.sum).toLocaleString('ko-KR'));
+}
+
+// ==== 현재 카테고리에서 시트에 없는 오래된 선택 라인 지우기 ====
+function pruneLinesFor(cat){
+  const validIds = new Set((itemsByCat[cat] || []).map(r => r.id));
+  const before = lines.length;
+  lines = lines.filter(l => l.cat !== cat || validIds.has(l.itemId));
+  if (lines.length !== before) save(LS_LINES, lines); // 변경이 있을 때만 저장
+}
+
+function pruneAllLinesGlobal(){
+  const valid = new Set(Object.values(itemsByCat || {}).flat().map(r=>r.id));
+  const before = lines.length;
+  lines = lines.filter(l => valid.has(l.itemId));
+  if (lines.length !== before) save(LS_LINES, lines);
+}
+
+/* ==== 엘리먼트 ==== */
+const catSel = document.getElementById("catSel");
+const catBadge = document.getElementById("catBadge");
+const itemList = document.getElementById("itemList");
+const catSumEl = document.getElementById("catSum");
+const grandSumEl = document.getElementById("grandSum");
+const summaryBox = document.getElementById("summaryBox");
+
+// ==== 전체를 한 번에 로드해서 캐시에 저장 ====
+async function loadAllOnce(force=false){
+  // 캐시가 유효하면 재요청 없이 반환
+  if (!force && (Date.now() - allCacheAt) < ALL_CACHE_TTL && Object.keys(itemsByCat).length) {
+    return itemsByCat;
+  }
+
+  // 서버에서 전체 로드: action=list (cat 생략 → 전체 반환)
+  const res  = await apiGet({ action: 'list' });
+  const rows = Array.isArray(res?.data) ? res.data.map(normalizeRow) : [];
+  const map  = indexByCat(rows);   // ← 아래 3) 참고
+
+  // 안전 정렬
+  Object.keys(map).forEach(c=>{
+    map[c].sort((a,b)=> (a.order - b.order) || String(a.id).localeCompare(String(b.id)));
+  });
+
+  itemsByCat = map;
+  allCacheAt = Date.now();
+  return itemsByCat;
+}
+// ==== 서버에서 현재 카테고리 항목 로드 ====
+async function loadItemsFor(cat, opts = {}) {
+  const res = await apiGet({ action:'list', cat }, opts);
+  if (!res?.ok) {
+    alert('서버에서 항목을 불러오지 못했습니다.');
+    itemsByCat[cat] = [];
+    pruneLinesFor(cat);
+    return;
+  }
+  itemsByCat[cat] = Array.isArray(res.data) ? res.data : [];
+  pruneLinesFor(cat);
+}
+function clearDropMarkers() {
+  itemList.querySelectorAll(".li").forEach(el=>{
+    el.classList.remove("drop-top","drop-bottom");
+  });
+}
+
+// '항목 추가' 옆 수정 모드 토글 & 대분류 추가
+const toggleActionsBtn = document.getElementById("toggleActionsBtn");
+const addHeaderBtn = document.getElementById("addHeaderBtn");
+const addDividerBtn = document.getElementById("addDividerBtn");
+
+// 버튼 라벨/표시 동기화
+function syncActionButtonsUI(){
+  if (toggleActionsBtn) toggleActionsBtn.textContent = showActions ? "완료" : "수정 모드";
+  if (addHeaderBtn) addHeaderBtn.style.display = showActions ? "inline-block" : "none";
+if (addDividerBtn) addDividerBtn.style.display = showActions ? "inline-block" : "none";
+}
+syncActionButtonsUI();
+
+// 표시(금액/합계/총계) 토글 UI 동기화  ← ★ 새로 추가
+function syncTotalsUI(){
+  document.body.classList.toggle("totals-off", !showTotals);
+  const btn = document.getElementById("toggleTotalsBtn");
+  if (btn) btn.textContent = showTotals ? "숨김" : "표시";
+}
+syncTotalsUI();
+
+// 수정 모드 토글
+if (toggleActionsBtn) {
+  toggleActionsBtn.addEventListener("click", (e)=>{
+    e.preventDefault();
+    e.stopPropagation();
+    showActions = !showActions;
+    save(LS_SHOWACTIONS, showActions);
+    syncActionButtonsUI();
+    renderList();
+  });
+}
+
+// 금액/합계/총계 표시 토글
+const toggleTotalsBtn = document.getElementById("toggleTotalsBtn");
+if (toggleTotalsBtn){
+  toggleTotalsBtn.addEventListener("click", (e)=>{
+    e.preventDefault();
+    e.stopPropagation();
+    showTotals = !showTotals;
+    save(LS_SHOWTOTALS, showTotals);
+    syncTotalsUI();
+  });
+}
+
+// 대분류(헤더) 추가
+if (addHeaderBtn) {
+  addHeaderBtn.addEventListener("click", async (e)=>{
+    e.preventDefault();
+    e.stopPropagation();
+    const title = prompt("대분류 제목을 입력하세요 (예: 강마루)");
+    if (!title) return;
+
+    const payload = {
+      id: null,
+      cat: currentCat,
+      type: "header",
+      title: title.trim(),
+      name: "",
+      price: 0,
+      perUnit: false,
+      newline: false,
+      summary: "",
+      qtyUnit: "",
+      optGroup: ""
+    };
+    const res = await apiPost({ action: 'upsert', item: payload });
+    if (!res?.ok) { alert("추가 실패"); return; }
+
+    await loadItemsFor(currentCat);
+    renderList();
+  });
+}
+
+// ▼ 구분선(디바이더) 추가
+if (addDividerBtn) {
+  addDividerBtn.addEventListener("click", async (e)=>{
+    e.preventDefault();
+    e.stopPropagation();
+    const title = prompt("구분선 라벨(선택)을 입력하세요 (예: 주방/거실 구분)") || "";
+
+    const payload = {
+      id: null,
+      cat: currentCat,
+      type: "divider",     // ← 구분선 타입
+      title: title.trim(), // 라벨은 선택
+      name: "",
+      price: 0,
+      perUnit: false,
+      newline: false,
+      summary: "",
+      qtyUnit: "",
+      optGroup: ""
+    };
+    const res = await apiPost({ action: 'upsert', item: payload });
+    if (!res?.ok) { alert("추가 실패"); return; }
+
+    await loadItemsFor(currentCat);
+    renderList();
+  });
+}
+
+const addBox = document.getElementById("addBox");
+const toggleAddBtn = document.getElementById("toggleAdd");
+if (addBox && toggleAddBtn) {
+  toggleAddBtn.onclick = () => (addBox.open = !addBox.open);
+}
+
+const addName       = document.getElementById("addName");
+const addPrice      = document.getElementById("addPrice");
+const addPerUnit    = document.getElementById("addPerUnit");
+const addNewline    = document.getElementById("addNewline");
+const addSummary    = document.getElementById("addSummary");
+const addQtyUnitSel = document.getElementById("addQtyUnitSel");
+const addOptGroup   = document.getElementById("addOptGroup");
+const addBtnInit    = document.getElementById("addBtn");
+
+// 개당 체크박스 ↔ 단위 셀렉트 동기화 (요소가 있을 때만)
+if (addPerUnit && addQtyUnitSel) {
+  addPerUnit.addEventListener("change", () => {
+    addQtyUnitSel.disabled = !addPerUnit.checked;
+    if (!addPerUnit.checked) addQtyUnitSel.value = "";
+  });
+  // 초기 상태 동기화
+  addQtyUnitSel.disabled = !addPerUnit.checked;
+} else if (addQtyUnitSel) {
+  // perUnit 이 없으면 단위는 기본적으로 비활성화
+  addQtyUnitSel.disabled = true;
+}
+
+// "추가" 버튼 핸들러 (버튼이 있을 때만)
+if (addBtnInit) addBtnInit.onclick = onAddItem;
+
+document.getElementById("copyBtn").onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(summaryBox.textContent||""); alert("정리된 목록을 복사했습니다."); }
+  catch(e){ alert("복사 실패. 드래그해서 복사해주세요."); }
+};
+document.getElementById("clearCurrentBtn").onclick = ()=>{
+  const n = lines.filter(l=>l.cat===currentCat).length;
+  if(!n){ alert("선택된 항목이 없습니다."); return; }
+  if(!confirm(`현재 카테고리의 선택 ${n}개를 해제할까요?`)) return;
+  lines = lines.filter(l=>l.cat !== currentCat);
+  save(LS_LINES, lines);
+  renderTotals(); renderSummary(); renderList(); // 체크박스 업데이트
+};
+
+// 전체 카테고리 선택 전부 초기화
+document.getElementById("clearAllBtn").onclick = ()=>{
+  if (!lines.length){
+    alert("선택된 항목이 없습니다.");
+    return;
+  }
+  if (!confirm("모든 카테고리의 선택을 전부 지울까요?")) return;
+
+  // 전역 선택 배열 초기화
+  lines = [];
+  save(LS_LINES, lines); // 로컬 저장도 비움
+
+  // 화면 즉시 갱신 (현재 카테고리 체크박스도 모두 해제됨)
+  renderTotals();
+  renderSummary();
+  renderList();
+};
+
+/* ==== 초기화 ==== */
+// itemsByCat는 서버에서 로드하므로 ensure/save 제거
+
+// 좌측 카테고리 내비 렌더링 + 클릭 핸들러
+function renderCatNav(){
+  const nav = document.getElementById('catNav');
+  if (!nav) return;
+
+  nav.innerHTML = CATEGORIES.map(c => `
+    <button type="button"
+            class="cat-btn ${c === currentCat ? 'active' : ''}"
+            data-cat="${c}">
+      ${c}
+    </button>
+  `).join('');
+
+  nav.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.onclick = async () => {
+      const next = btn.dataset.cat;
+      if (!next || next === currentCat) return;
+
+      currentCat = next;
+      catBadge.textContent = currentCat;   // 상단 뱃지 갱신
+      renderCatNav();                      // active 상태 반영
+
+      // 1) 캐시 즉시 렌더
+      if (typeof renderList === 'function') renderList();
+      renderTotals();
+      renderSummary();
+
+      // 2) 서버 최신화 후 다시 렌더
+      await loadItemsFor(currentCat, { silent: true });
+      if (typeof renderList === 'function') renderList();
+      renderTotals();
+      renderSummary();
+    };
+  });
+}
+
+// 최초 1회: 전체 미리 받아 캐시 예열 → 첫 화면 렌더
+(async ()=>{
+  catBadge.textContent = currentCat;
+  try { localStorage.removeItem(LS_LINES); } catch(_){}
+
+  await loadAllOnce();              // 전체를 한 번에 받아 캐시에 넣음
+  renderCatNav();                   // ← 좌측 카테고리 버튼들 1회 렌더
+
+  // 캐시에 있으면 즉시 렌더
+  if (typeof renderList === 'function') renderList();
+  renderTotals();
+  renderSummary();
+
+  // 혹시 현재 카테고리만 한 번 더 최신화하고 마무리(선택)
+  await loadItemsFor(currentCat);
+  if (typeof renderList === 'function') renderList();
+  renderTotals();
+  renderSummary();
+  renderSaveSlots();
+  refreshSlotTitles();
+})();
+
+/* ==== 렌더링 ==== */
+async function renderAll(){
+  catBadge.textContent = currentCat;
+  await loadItemsFor(currentCat);  // ← 서버에서 로드
+  renderList();
+  renderTotals();
+  renderSummary();
+}
+
+function renderList() {
+  const rows = itemsByCat[currentCat] || [];
+  if (!rows.length) {
+    itemList.innerHTML =
+      `<div class="muted" style="padding:10px 6px">등록된 항목이 없습니다. 위의 <b>항목 추가</b>에서 먼저 추가하세요.</div>`;
+    return;
+  }
+
+itemList.innerHTML = rows.map(r => {
+  const found = lines.find(l => l.itemId === r.id && l.cat === currentCat);
+  const checked = !!found;
+  const qtyVal = found ? found.qty : 1;
+
+  // 수정 모드 버튼 표시 여부에 따른 스타일
+  const actStyle = showActions ? "" : 'style="display:none"';
+
+  // ===== 대분류(헤더) 항목 분기 =====
+  if (r.type === "header") {
+    return `
+      <div class="li header" data-id="${r.id}" draggable="true">
+        <span class="header-dot"></span>
+        <span class="header-title">${escapeHtml(r.title || "")}</span>
+        <span class="flex1"></span>
+        <button class="btn sm dragBtn" title="드래그로 순서 변경" draggable="false" ${actStyle}>↕</button>
+        <button class="btn sm editBtn" ${actStyle}>수정</button>
+        <button class="btn sm danger delBtn" ${actStyle}>삭제</button>
+      </div>
+
+      <!-- 헤더용 인라인 편집 (초기 숨김) -->
+      <div class="edit-row" data-edit-for="${r.id}" data-type="header" style="display:none">
+        <div class="row">
+          <div>
+            <label>대분류 제목</label>
+            <input type="text" class="e-title" value="${escapeHtml(r.title || "")}">
+          </div>
+        </div>
+        <div class="edit-actions">
+          <button class="btn sm primary saveEditBtn">저장</button>
+          <button class="btn sm cancelEditBtn">취소</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ===== 구분선(디바이더) 항목 분기 =====
+if (r.type === "divider") {
+  const hasTitle = !!(r.title && r.title.trim());
+  const titleTxt = hasTitle ? escapeHtml(r.title.trim()) : "";
+
+  return `
+    <div class="li divider ${hasTitle ? "" : "no-label"}" data-id="${r.id}" draggable="true">
+      <!-- 라벨이 있으면 좌/우 두 줄 + 라벨, 없으면 단일 줄 -->
+      <span class="divider-line" aria-hidden="true"></span>
+      ${hasTitle ? `<span class="divider-label">${titleTxt}</span><span class="divider-line" aria-hidden="true"></span>` : ``}
+
+      <span class="flex1"></span>
+      <button class="btn sm dragBtn" title="드래그로 순서 변경" draggable="false" ${actStyle}>↕</button>
+      <button class="btn sm editBtn" ${actStyle}>수정</button>
+      <button class="btn sm danger delBtn" ${actStyle}>삭제</button>
+    </div>
+
+    <!-- 구분선 편집 -->
+    <div class="edit-row" data-edit-for="${r.id}" data-type="divider" style="display:none">
+      <div class="row">
+        <div>
+          <label>구분선 라벨(선택)</label>
+          <input type="text" class="e-title" value="${escapeHtml(r.title || "")}" placeholder="예: 주방/거실 구분">
+        </div>
+      </div>
+      <div class="edit-actions">
+        <button class="btn sm primary saveEditBtn">저장</button>
+        <button class="btn sm cancelEditBtn">취소</button>
+      </div>
+    </div>
+  `;
+}
+
+  // ===== 일반 항목 템플릿 =====
+  return `
+    <div class="li" data-id="${r.id}" draggable="true">
+      <input type="checkbox" class="chk" ${checked ? "checked" : ""}/>
+      <span class="name">${escapeHtml(r.name)}</span>
+      ${r.perUnit ? `<input class="qty" type="number" min="1" step="1" value="${qtyVal}">` : ``}
+${r.optGroup ? `<span class="pill" title="옵션 그룹">${escapeHtml(r.optGroup)}</span>` : ``}
+      <span class="price">${money(r.price)}</span>
+      <button class="btn sm dragBtn" title="드래그로 순서 변경" draggable="false" ${actStyle}>↕</button>
+      <button class="btn sm editBtn" ${actStyle}>수정</button>
+      <button class="btn sm danger delBtn" ${actStyle}>삭제</button>
+    </div>
+
+    <!-- 인라인 편집 행 (초기 숨김) -->
+    <div class="edit-row" data-edit-for="${r.id}" style="display:none">
+      <div class="row">
+        <div>
+          <label>이름</label>
+          <input type="text" class="e-name" value="${escapeHtml(r.name)}">
+        </div>
+        <div>
+          <label>금액(원)</label>
+          <input type="number" class="e-price" value="${Number(r.price)}">
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label><input type="checkbox" class="e-perunit" ${r.perUnit ? "checked" : ""}> 개당(수량 적용)</label>
+        <label><input type="checkbox" class="e-newline" ${r.newline ? "checked" : ""}> 한줄 띄우기</label>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <div>
+          <label>수량 단위</label>
+          <select class="e-qtyunit">
+            <option value="">(선택)</option>
+            <option value="EA" ${r.qtyUnit==="EA"?"selected":""}>EA</option>
+            <option value="곳" ${r.qtyUnit==="곳"?"selected":""}>곳</option>
+            <option value="틀" ${r.qtyUnit==="틀"?"selected":""}>틀</option>
+            <option value="칸" ${r.qtyUnit==="칸"?"selected":""}>칸</option>
+            <option value="평" ${r.qtyUnit==="평"?"selected":""}>평</option>
+          </select>
+        </div>
+      </div>
+
+  <div class="row" style="margin-top:8px">
+    <div>
+      <label>옵션 그룹</label>
+      <input type="text" class="e-optgroup" value="${escapeHtml(r.optGroup || "")}" placeholder="같은 그룹 내 1개만 선택">
+    </div>
+  </div>
+
+      <div style="margin-top:8px">
+        <label>정리된 목록 문구</label>
+        <textarea class="e-summary" placeholder="[NAME] x[QTY] = [SUM]원">${escapeHtml(r.summary || "")}</textarea>
+      </div>
+      <div class="edit-actions">
+        <button class="btn sm primary saveEditBtn">저장</button>
+        <button class="btn sm cancelEditBtn">취소</button>
+      </div>
+    </div>
+  `;
+}).join("");
+
+// 체크박스 토글 (옵션 그룹 상호배타 포함)
+itemList.querySelectorAll(".chk").forEach(chk => {
+  chk.onchange = (e) => {
+    const li = e.target.closest(".li");
+    const itemId = li.dataset.id;
+    const row = (itemsByCat[currentCat] || []).find(x => x.id === itemId);
+    if (!row || row.type === "header" || row.type === "divider") return;
+
+    if (e.target.checked) {
+      // === 옵션 그룹 상호배타: 같은 그룹 내 다른 항목들은 해제 ===
+      if (row.optGroup) {
+        const sameGroupItemIds = (itemsByCat[currentCat] || [])
+          .filter(x => x.optGroup === row.optGroup && x.id !== row.id)
+          .map(x => x.id);
+
+        if (sameGroupItemIds.length) {
+          // lines에서 같은 그룹(현 선택 제외) 제거
+          lines = lines.filter(l => !(l.cat === currentCat && sameGroupItemIds.includes(l.itemId)));
+
+          // UI 체크박스도 해제
+          sameGroupItemIds.forEach(rid => {
+            const otherChk = itemList.querySelector(`.li[data-id="${rid}"] .chk`);
+            if (otherChk) otherChk.checked = false;
+          });
+        }
+      }
+
+      // 중복 추가 방지
+      const exists = lines.find(l => l.itemId === row.id && l.cat === currentCat);
+      if (!exists) {
+        const qtyInput = li.querySelector(".qty");
+        const qty = row.perUnit ? Math.max(1, Number(qtyInput?.value || 1)) : 1;
+        lines.push({
+          id: id(),
+          itemId: row.id,
+          cat: currentCat,
+          name: row.name,
+          price: Number(row.price),
+          perUnit: !!row.perUnit,
+          qty,
+          summary: row.summary || "",
+          newline: !!row.newline,
+          qtyUnit: row.qtyUnit || "",
+          optGroup: row.optGroup || ""   // ← 그룹명도 라인에 기록(선택 사항이지만 편함)
+        });
+      }
+    } else {
+      // 체크 해제 → lines에서 제거
+      lines = lines.filter(l => !(l.itemId === row.id && l.cat === currentCat));
+    }
+
+    save(LS_LINES, lines);
+    renderTotals();
+    renderSummary();
+  };
+});
+
+  // 수량 변경
+  itemList.querySelectorAll(".qty").forEach(inp => {
+    inp.oninput = (e) => {
+      const li = e.target.closest(".li");
+      const itemId = li.dataset.id;
+      const q = Math.max(1, Number(e.target.value || 1));
+      const line = lines.find(l => l.itemId === itemId && l.cat === currentCat);
+      if (line) { line.qty = q; save(LS_LINES, lines); renderTotals(); renderSummary(); }
+    };
+  });
+
+  // 수정/삭제 버튼
+  itemList.querySelectorAll(".editBtn").forEach(b => b.onclick = (e) => {
+    const li = e.target.closest(".li");
+    const id = li.dataset.id;
+    const box = itemList.querySelector(`.edit-row[data-edit-for="${id}"]`);
+    if (box) box.style.display = box.style.display === "none" ? "block" : "none";
+  });
+
+  itemList.querySelectorAll(".cancelEditBtn").forEach(b => b.onclick = (e) => {
+    const box = e.target.closest(".edit-row");
+    box.style.display = "none";
+  });
+
+itemList.querySelectorAll(".saveEditBtn").forEach(b => b.onclick = async (e) => {
+  const box = e.target.closest(".edit-row");
+  const idv = box.dataset.editFor;
+  const row = (itemsByCat[currentCat] || []).find(x => x.id === idv);
+  if (!row) return;
+
+  // 헤더/구분선 공용 처리
+  const type = (box.dataset.type || row.type || "").trim();
+  if (type === "header" || type === "divider") {
+    const title = (box.querySelector(".e-title")?.value || "").trim();
+    if (type === "header" && !title) { alert("대분류 제목을 입력하세요."); return; }
+
+    const res = await apiPost({ action:'upsert', item: {
+      id: row.id,
+      cat: currentCat,
+      type,                // ← "header" 또는 "divider"
+      title,               // divider는 빈 값도 허용
+      name: "",
+      price: 0,
+      perUnit: false,
+      newline: false,
+      summary: "",
+      qtyUnit: "",
+      optGroup: "",
+      order: Number(row.order || 0)
+    }});
+    if (!res?.ok) { alert("저장 실패"); return; }
+
+    box.style.display = "none";
+    await loadItemsFor(currentCat);
+    renderList();
+    return; // 헤더/구분선 저장 종료
+  }
+
+  // ★ 일반 항목 편집 저장 (기존 로직 그대로)
+  const name     = (box.querySelector(".e-name")?.value || "").trim();
+  const price    = Number(box.querySelector(".e-price")?.value);
+  const perUnit  = !!box.querySelector(".e-perunit")?.checked;
+  const newline  = !!box.querySelector(".e-newline")?.checked;
+  const summary  = (box.querySelector(".e-summary")?.value || "").trim();
+  const qtyUnit  = (box.querySelector(".e-qtyunit")?.value || "").trim();
+  const optGroup = (box.querySelector(".e-optgroup")?.value || "").trim();
+
+  if (!name) { alert("이름은 필수입니다."); return; }
+  if (Number.isNaN(price)) { alert("금액은 숫자여야 합니다."); return; }
+
+  // 선택 라인 동기화(로컬)
+  lines.forEach(l => {
+    if (l.itemId === idv && l.cat === currentCat) {
+      l.name     = name;
+      l.price    = price;
+      l.perUnit  = perUnit;
+      if (!perUnit) l.qty = 1;
+      l.summary  = summary;
+      l.newline  = newline;
+      l.qtyUnit  = qtyUnit;
+      l.optGroup = optGroup;
+    }
+  });
+  save(LS_LINES, lines);
+
+  // 서버 저장
+  const res = await apiPost({ action:'upsert', item: {
+    id: row.id,
+    cat: currentCat,
+    type: row.type || "",
+    title: row.title || "",
+    name,
+    price,
+    perUnit,
+    newline,
+    summary,
+    qtyUnit,
+    optGroup,
+    order: Number(row.order || 0)
+  }});
+  if (!res?.ok) { alert("저장 실패"); return; }
+
+  box.style.display = "none";
+  await loadItemsFor(currentCat);
+  renderList();
+  renderTotals();
+  renderSummary();
+});
+
+  // 이름(텍스트) 클릭 시 체크박스 토글
+  itemList.querySelectorAll('.li .name').forEach(span => {
+    span.addEventListener('click', (e) => {
+      const li = e.target.closest('.li');
+      if (!li) return;
+
+      const itemId = li.dataset.id;
+      const row = (itemsByCat[currentCat] || []).find(x => x.id === itemId);
+      // 헤더/구분선은 무시
+      if (!row || row.type === 'header' || row.type === 'divider') return;
+
+      const chk = li.querySelector('.chk');
+      if (!chk) return;
+
+      // 토글 후 기존 onchange 로직 재사용
+      chk.checked = !chk.checked;
+      chk.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+
+ // ===== Drag & Drop 순서 변경 =====
+  itemList.querySelectorAll(".li").forEach(li=>{
+    const id = li.dataset.id;
+
+    li.addEventListener("dragstart", (e)=>{
+      dragSrcId = id;
+      li.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      try { e.dataTransfer.setData("text/plain", id); } catch(_){}
+    });
+
+    li.addEventListener("dragend", ()=>{
+      dragSrcId = null;
+      li.classList.remove("dragging");
+      clearDropMarkers();
+    });
+
+    li.addEventListener("dragover", (e)=>{
+      if (!dragSrcId) return;
+      if (li.dataset.id === dragSrcId) return; // 자기 자신은 무시
+      e.preventDefault(); // drop 허용
+
+      const rect = li.getBoundingClientRect();
+      const isTopHalf = (e.clientY - rect.top) < rect.height/2;
+
+      clearDropMarkers();
+      li.classList.add(isTopHalf ? "drop-top" : "drop-bottom");
+    });
+
+    li.addEventListener("dragleave", ()=>{
+      li.classList.remove("drop-top","drop-bottom");
+    });
+
+    li.addEventListener("drop", async (e)=>{
+  e.preventDefault();
+  if (!dragSrcId) return;
+  const targetId = li.dataset.id;
+  if (targetId === dragSrcId) return;
+
+  const rows = itemsByCat[currentCat] || [];
+  const fromIdx = rows.findIndex(x=>x.id===dragSrcId);
+  const toIdx   = rows.findIndex(x=>x.id===targetId);
+  if (fromIdx < 0 || toIdx < 0) return;
+
+  const rect = li.getBoundingClientRect();
+  const isTopHalf = (e.clientY - rect.top) < rect.height/2;
+
+  // 로컬 배열에서 순서만 임시 변경
+  const [moved] = rows.splice(fromIdx, 1);
+  let insertIndex = rows.findIndex(x=>x.id===targetId);
+  if (!isTopHalf) insertIndex += 1;
+  rows.splice(insertIndex, 0, moved);
+
+  // 서버에 최종 순서 반영
+  const orderedIds = rows.map(x=>x.id);
+  const res = await apiPost({ action:'reorder', cat: currentCat, orderedIds });
+  dragSrcId = null;
+  clearDropMarkers();
+
+  if (!res?.ok) { alert("순서 저장 실패"); return; }
+
+  await loadItemsFor(currentCat);
+  renderList();
+});
+  });
+}
+
+function renderTotals(){
+  let grand=0, cat=0;
+  lines.forEach(l=>{
+    const s = l.price * (l.perUnit ? l.qty : 1);
+    grand += s;
+    if(l.cat===currentCat) cat += s;
+  });
+  catSumEl.textContent = money(cat);
+  grandSumEl.textContent = money(grand);
+}
+
+/* ==== 정리된 목록 (일반 1줄 / 한줄띄우기: 각자 줄 / 콜론 1줄) ==== */
+function renderSummary() {
+  const arr = lines.filter(l => l.cat === currentCat);
+  if (!arr.length) {
+    summaryBox.textContent = "- 선택된 항목이 여기에 표시됩니다 -";
+    return;
+  }
+
+  // 텍스트 렌더
+  function renderText(l, { forKey = false } = {}) {
+    const sum = l.price * (l.perUnit ? l.qty : 1);
+    const unit = l.qtyUnit || "";
+    const tpl = (l.summary || "[NAME] [PRICE]원");
+    if (forKey) {
+      // 그룹 키: 수량 관련 토큰 제거한 텍스트
+      return tokenRender(tpl, {
+        name: l.name, qty: 1, unit: "", qx: "", price: l.price, sum
+      }).trim();
+    }
+    return tokenRender(tpl, {
+      name: l.name,
+      qty: l.perUnit ? l.qty : 1,
+      unit,
+      qx: l.perUnit ? `${l.qty}${unit}` : "",
+      price: l.price,
+      sum
+    }).trim();
+  }
+
+  // 버킷
+  const normalOrder = [];                   // 일반: 출력 순서(키/싱글키)
+  const normalGroups = new Map();           // key -> { text, qty, unit }
+  const normalSingles = new Map();          // singleKey -> text
+
+  const newlineLines = [];                  // 한줄띄우기: 각 항목이 독립 줄 (arr 순서 유지)
+
+// 콜론: 라벨 순서 + 라벨별 값 집계(값별 수량/단위)
+const colonOrder = [];
+const colonMap = new Map(); // left -> { left, order: string[], values: Map<right, {qty:number, unit:string}> }
+
+function addColon(left, right, l) {
+  let bucket = colonMap.get(left);
+  if (!bucket) {
+    bucket = { left, order: [], values: new Map() };
+    colonMap.set(left, bucket);
+    colonOrder.push(left);
+  }
+  let v = bucket.values.get(right);
+  if (!v) {
+    v = { qty: 0, unit: "" };
+    bucket.values.set(right, v);
+    bucket.order.push(right); // 값 표시 순서 유지
+  }
+  // 개당(perUnit)일 때만 수량 합산
+  if (l.perUnit) {
+    v.qty += Math.max(1, Number(l.qty || 1));
+    if (!v.unit && l.qtyUnit) v.unit = l.qtyUnit; // 첫 단위 채택
+  }
+}
+
+  // 분류
+  arr.forEach((l, idx) => {
+    const raw = (l.summary || "").trim();
+    const hasQtyToken = /\[(QX|UNIT|QTY)\]/.test(raw);
+
+    // ① 한줄띄우기: 각자 독립 줄
+if (l.newline) {
+  const raw = (l.summary || "").trim();
+  const hasQtyToken = /\[(QX|UNIT|QTY)\]/.test(raw);
+
+  if (hasQtyToken) {
+    // 템플릿이 수량 토큰을 직접 출력 → 그대로 사용
+    newlineLines.push(renderText(l));
+  } else {
+    // 템플릿에 수량 토큰이 없으면 "뒤에 수량+단위" 자동 부착
+    const keyText = renderText(l, { forKey: true });   // 수량/단위 제거한 텍스트
+    const q = l.perUnit ? Math.max(1, Number(l.qty || 1)) : 0;
+    const unit = l.perUnit ? (l.qtyUnit || "") : "";
+    const line = q > 0 ? `${keyText} ${q}${unit}` : keyText;
+    newlineLines.push(line);
+  }
+  return;
+}
+
+    // ② 콜론 패턴?
+    const keyText = renderText(l, { forKey: true });
+const m = keyText.match(/^\s*([^:]+?)\s*:\s*(.+?)\s*$/);
+if (m) {
+  const left = m[1].trim();
+  const right = m[2].trim();
+  addColon(left, right, l); // ← l 넘겨서 수량/단위 집계
+  return;
+}
+
+    // ③ 일반
+    if (hasQtyToken) {
+      const singleKey = `N#${idx}`;
+      normalSingles.set(singleKey, renderText(l));
+      normalOrder.push(singleKey);
+    } else {
+      const key = keyText;
+      if (!normalGroups.has(key)) {
+        normalGroups.set(key, { text: key, qty: 0, unit: "" });
+        normalOrder.push(key);
+      }
+      if (l.perUnit) {
+        const g = normalGroups.get(key);
+        g.qty += Math.max(1, Number(l.qty || 1));
+        if (!g.unit && l.qtyUnit) g.unit = l.qtyUnit;
+      }
+    }
+  });
+
+  // 줄 만들기
+  function lineFromNormal() {
+    if (!normalOrder.length) return "";
+    const parts = normalOrder.map(k => {
+      if (normalSingles.has(k)) return normalSingles.get(k);
+      const g = normalGroups.get(k);
+      let t = g.text;
+      if (g.qty > 0) t = `${t} ${g.qty}${g.unit || ""}`;
+      return t;
+    });
+    return parts.join(", ");
+  }
+function lineFromColon() {
+  if (!colonOrder.length) return "";
+  const parts = colonOrder.map(left => {
+    const g = colonMap.get(left);
+    const vals = g.order.map(right => {
+      const v = g.values.get(right);
+      // 총수량이 있으면 "값 3EA" 형식, 아니면 값만
+      return v.qty > 0 ? `${right} ${v.qty}${v.unit || ""}` : right;
+    });
+    return `${g.left} : ${vals.join(", ")}`;
+  });
+  return parts.join(", ");
+}
+
+  const out = [];
+  const L1 = lineFromNormal();
+  if (L1) out.push(L1);
+
+  // ▼ '한줄 띄우기' 항목들: 각 항목 앞에 빈 줄 1줄 삽입 (맨 처음이어도 빈 줄 생성)
+  newlineLines.forEach(t => {
+    if (!t) return;
+    out.push("");   // 빈 줄
+    out.push(t);
+  });
+
+  const L3 = lineFromColon();
+  if (L3) {
+    // (선택) 콜론 블록도 앞에 빈 줄을 원하면 아래 주석 해제
+    // if (out.length) out.push("");
+    out.push(L3);
+  }
+
+  summaryBox.textContent = out.length ? out.join("\n") : "- 선택된 항목이 여기에 표시됩니다 -";
+}
+
+function renderSaveSlots(){
+  const host = document.getElementById('saveSlots');
+  host.innerHTML = Array.from({length: SLOT_COUNT}, (_,i)=>{
+    const n = i+1;
+    return `
+      <div class="slot-row" data-slot="${n}">
+        <input type="text" id="slotTitle_${n}" placeholder="슬롯 ${n} 제목">
+        <button class="btn" data-act="save">저장</button>
+        <button class="btn" data-act="load">확인</button>
+      </div>
+    `;
+  }).join('');
+
+  host.querySelectorAll('.slot-row .btn').forEach(btn=>{
+    const row = btn.closest('.slot-row');
+    const slot = Number(row.dataset.slot);
+    const act  = btn.dataset.act;
+    if (act==='save') btn.onclick = ()=> saveSlot(slot);
+    else btn.onclick = ()=> loadSlot(slot);
+  });
+}
+
+/* ==== 항목 추가 (서버 저장) ==== */
+async function onAddItem(){
+  const name     = (addName?.value || "").trim();
+  const price    = Number(addPrice?.value ?? "");
+  const perUnit  = !!addPerUnit?.checked;
+  const newline  = !!addNewline?.checked;
+  const summary  = (addSummary?.value || "").trim();
+  const qtyUnit  = (addQtyUnitSel?.value || "").trim();
+  const optGroup = (addOptGroup?.value || "").trim();
+
+  if (!name) { 
+    alert("항목 이름을 입력하세요."); 
+    return; 
+  }
+  if (Number.isNaN(price)) { 
+    alert("금액은 숫자여야 합니다. (0 허용)"); 
+    return; 
+  }
+
+  // 중복 클릭 방지 (선택)
+  const addBtnEl = document.getElementById("addBtn");
+  if (addBtnEl) { addBtnEl.disabled = true; addBtnEl.textContent = "저장 중..."; }
+
+  // 서버에 저장 (id는 비워두면 서버에서 생성)
+  const payload = {
+    id: null,
+    cat: currentCat,
+    type: "",        // 일반 항목
+    title: "",       // 헤더 아님
+    name,
+    price: Number(price),
+    perUnit,
+    newline,
+    summary,
+    qtyUnit,
+    optGroup
+  };
+
+  try {
+    const res = await apiPost({ action: 'upsert', item: payload });
+    if (!res?.ok) {
+      alert("추가 실패: " + (res?.error || ""));
+      return;
+    }
+    // 입력값 리셋
+    addName.value = "";
+    addPrice.value = "";
+    addPerUnit.checked = false;
+    addNewline.checked = false;
+    addSummary.value = "";
+    addQtyUnitSel.value = "";
+    addQtyUnitSel.disabled = true;
+    if (addOptGroup) addOptGroup.value = "";
+
+    // 서버에서 최신 목록 다시 로드 후 렌더
+    await loadItemsFor(currentCat);
+    renderList();
+  } catch (err) {
+    alert("네트워크/서버 오류: " + err);
+  } finally {
+    if (addBtnEl) { addBtnEl.disabled = false; addBtnEl.textContent = "추가"; }
+  }
+}
+
+// 서버에 저장: lines(모든 카테고리 선택)을 그대로 저장
+async function saveSlot(slot){
+  const title = (document.getElementById(`slotTitle_${slot}`)?.value || `슬롯 ${slot}`).trim();
+if (!confirm(`슬롯 ${slot}에 '${title || `슬롯 ${slot}`}'으로 저장하시겠습니까?`)) return;
+
+  // 최신 항목 목록으로 유효성 정리
+  await loadAllOnce(); 
+  pruneAllLinesGlobal();
+
+  try{
+    const res = await apiPost({ action:'estimateSave', slot, title, lines });
+    if(!res?.ok){ alert('저장 실패: ' + (res?.error||'')); return; }
+    alert('저장 완료');
+    await refreshSlotTitles();
+  }catch(e){
+    alert('저장 오류: ' + e);
+  }
+}
+
+// 서버에서 불러오기 → 로컬 lines 교체
+async function loadSlot(slot){
+if (!confirm(`슬롯 ${slot}을 불러오시겠습니까?\n현재 선택 내용이 교체됩니다.`)) return;
+  try{
+    const res = await apiGet({ action:'estimateLoad', slot });
+    if(!res?.ok || !Array.isArray(res?.data)){ alert('불러오기 실패'); return; }
+
+    // 불러온 데이터 정규화
+    lines = res.data.map(normalizeLineFromServer);
+    save(LS_LINES, lines);
+
+    await loadAllOnce();         // 최신 항목 로드
+    pruneAllLinesGlobal();       // 삭제된 항목 정리
+    renderTotals(); renderSummary(); renderList();
+
+    if(res?.title){
+      const inp = document.getElementById(`slotTitle_${slot}`);
+      if(inp) inp.value = res.title;
+    }
+    alert('불러오기 완료');
+  }catch(e){
+    alert('불러오기 오류: ' + e);
+  }
+}
+
+// 서버에 저장된 슬롯 제목 채우기
+async function refreshSlotTitles(){
+  try{
+    const res = await apiGet({ action:'estimateList' });
+    if(res?.ok && Array.isArray(res?.data)){
+      res.data.forEach(m=>{
+        const n = Number(m.slot);
+        const inp = document.getElementById(`slotTitle_${n}`);
+        if(inp && m.title) inp.value = m.title;
+      });
+    }
+  }catch(_){}
+}
+
+// 유틸: 서버 → 로컬 lines 형태 맞추기
+function normalizeLineFromServer(l){
+  return {
+    id: id(),                                 // 로컬 line id 새로 부여
+    itemId: String(l?.itemId || ''),
+    cat: String(l?.cat || ''),
+    name: String(l?.name || ''),
+    price: Number(l?.price || 0),
+    perUnit: !!l?.perUnit,
+    qty: Math.max(1, Number(l?.qty || 1)),
+    summary: String(l?.summary || ''),
+    newline: !!l?.newline,
+    qtyUnit: String(l?.qtyUnit || ''),
+    optGroup: String(l?.optGroup || '')
+  };
+}
+
+/* ==== 유틸 ==== */
+const ESC_HTML = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;', '`':'&#96;' };
+function escapeHtml(s) {
+  if (s == null) return "";
+  return String(s).replace(/[&<>"'`]/g, ch => ESC_HTML[ch]);
+}
+
+function normalizeRow(r){
+  return {
+    cat:      String(r?.cat ?? ""),
+    id:       String(r?.id ?? ""),
+    type:     String(r?.type ?? ""),
+    title:    String(r?.title ?? ""),
+    name:     String(r?.name ?? ""),
+    price:    Number(r?.price || 0),
+    perUnit:  !!r?.perUnit,
+    newline:  !!r?.newline,
+    summary:  String(r?.summary ?? ""),
+    qtyUnit:  String(r?.qtyUnit ?? ""),
+    optGroup: String(r?.optGroup ?? ""),
+    order:    Number(r?.order || 0),
+  };
+}
+
+function indexByCat(rows){
+  const map = {};
+  (rows || []).forEach(r=>{
+    const cat = r.cat || '';
+    if(!map[cat]) map[cat] = [];
+    map[cat].push(normalizeRow(r));
+  });
+  return map;
+}
+</script>
+</body>
+</html>
